@@ -19,14 +19,7 @@ PAG does not look in the other backend for missing values, switch after a read e
 
 ## Choose a layer
 
-| Lookup order | Layer | Where the value is shared |
-| --- | --- | --- |
-| 1 | `local` | This checkout only |
-| 2 | `project` | This project's checkouts on this machine |
-| 3 | `global` | Projects on this machine using the same alias and secret slot |
-| 4 | `env` | This PAG process's environment, for eligible slots only |
-
-The first available value wins, regardless of which config file declares the slot. The secret page defaults to project scope. Use its layer links or open `/servers/<alias>/secrets?layer=local` or `?layer=global` to edit another layer. The badge shows the layer PAG **uses**, which may differ from the one you're **editing**. Removing a value removes it only at the selected layer, so a broader stored value can take over.
+See [Configuration and credential layers](layering.md#credentials-select-the-layer-in-the-dashboard) for lookup order, sharing, and how to select the layer you want to edit. The badge on each secret shows the layer PAG uses, not necessarily the one you are editing.
 
 ### Missing vs. unreadable
 

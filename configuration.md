@@ -1,5 +1,7 @@
 # Configuration reference
 
+See [Configuration and credential layers](layering.md) for which layer the dashboard edits and how that differs from Secrets and Sign-in.
+
 PAG is configured with TOML files. This page documents every file, key, and rule.
 
 ## Files and layering

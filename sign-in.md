@@ -16,13 +16,7 @@ An effective sign-in lets PAG reconnect without restarting PAG. Check server hea
 
 ## Choose who shares the sign-in
 
-| Layer | Reach | Dashboard route |
-| --- | --- | --- |
-| `local` | This checkout | `/servers/<alias>/signin?layer=local` |
-| `project` | This project's checkouts on this machine | `/servers/<alias>/signin` |
-| `global` | Projects on this machine using the same server alias and endpoint | `/servers/<alias>/signin?layer=global` |
-
-PAG uses the first stored sign-in in that order. Saving a broader sign-in doesn't replace a narrower one. An ended sign-in doesn't silently fall through to another account: sign in again, or remove the ended sign-in to use a broader one if the panel offers that choice.
+See [Configuration and credential layers](layering.md#credentials-select-the-layer-in-the-dashboard) for sharing and layer-specific dashboard URLs. Sign-ins are tied to a server alias and endpoint. If a sign-in has ended, sign in again or remove it to use a broader one if the panel offers that choice.
 
 If you omit `layer` in `pag__auth_server`, sign-in targets the layer currently supplying the sign-in, then the layer supplying the endpoint (`url` or catalog `source`), then `project`. The bare dashboard route always targets `project`; use the panel's layer links to change that.
 
