@@ -1,8 +1,6 @@
 # Configuration reference
 
-See [Configuration and credential layers](layering.md) for which layer the dashboard edits and how that differs from Secrets and Sign-in.
-
-PAG is configured with TOML files. This page documents every file, key, and rule.
+PAG reads its configuration from TOML files. This page documents every file, layer, key, and rule.
 
 ## Files and layering
 
@@ -10,19 +8,21 @@ PAG merges up to three configuration files, in this order:
 
 | Layer | Path | Purpose |
 | --- | --- | --- |
-| 1. Global | `$XDG_CONFIG_HOME/pag/config.toml` (Linux/macOS) or `%APPDATA%\pag\config.toml` (Windows) | Your personal defaults, available in every project |
+| 1. Global | `$XDG_CONFIG_HOME/pag/config.toml` (`~/.config/pag/config.toml` on Linux/macOS) or `%APPDATA%\pag\config.toml` (Windows) | Your personal defaults across all projects |
 | 2. Project | `<project>/.pag/config.toml` | Shared with your team; commit it to version control |
-| 3. Local | `<project>/.pag/config.local.toml` | Machine-specific overrides; keep out of version control |
+| 3. Local | `<project>/.pag/config.local.toml` | Machine-specific overrides for this checkout; keep out of version control |
 
-Later layers override earlier ones. For servers the merge is per alias and field-by-field: a `[servers.p4]` block in the local layer deep-merges over the project layer's block for that alias, with unset fields falling through from the lower layer.
+Later layers override earlier ones. PAG merges each server alias field by field: a local `[servers.p4]` block overrides only the keys it sets. Unset keys fall through from lower layers.
 
-`<project>` is PAG's working directory — the directory it was launched in, or the value of `--working-directory` (see the [CLI reference](reference.md#command-line)).
+`<project>` is PAG's working directory — the launch directory, or the value of `--working-directory` (see the [CLI reference](reference.md#command-line)).
 
-PAG watches these files and applies changes live; no restart needed.
+PAG watches these files and applies changes live without a restart. You do not need to create them by hand: PAG creates the global config on first run and writes project files as you add servers.
 
-You don't create these files by hand — PAG creates the global config on first run and writes project files as you add servers.
+The dashboard's **Config** tab displays the effective merged configuration, but **Save** always writes to `<project>/.pag/config.toml`. Adding `?layer=global` to `/servers/<alias>/config` does not change where Save writes. To change global or local settings, edit that layer's file directly; a more specific layer can still override your change.
 
-Unknown top-level keys are ignored (so configs written for newer PAG versions don't break older ones); invalid values are errors. Two exceptions are not silently ignored: a removed `[servers.<alias>.settings]` table is rejected outright, and unknown registry-input keys are logged as warnings.
+Credentials (secrets and OAuth sign-ins) use the same three layers, scoped independently from config files — see [Storage and layers](secrets.md#storage-and-layers).
+
+PAG ignores unknown top-level keys so configs from newer PAG versions still load, but rejects invalid values. Two exceptions apply: PAG rejects the removed `[servers.<alias>.settings]` table outright, and logs warnings for unknown registry-input keys.
 
 ## Top level
 
@@ -80,7 +80,7 @@ Each server is a table keyed by the **alias** you choose.
 - Letters, digits, dashes, and underscores only.
 - Must not contain a double underscore (`__`).
 - Must not be empty.
-- The names `pag` and `ui_builder` are reserved for PAG's own use.
+- PAG reserves `pag` and `ui_builder` for its own use.
 
 A server is one of four kinds, selected by which identity field it sets. The kinds are mutually exclusive:
 
@@ -98,10 +98,10 @@ A server is one of four kinds, selected by which identity field it sets. The kin
 | Key | Type | Applies to | Notes |
 | --- | --- | --- | --- |
 | `enabled` | bool | all | Whether PAG starts the server |
-| `secrets` | string array | all | Names of secrets this server needs. Values come from the keychain — see [Secrets](secrets.md) |
+| `secrets` | string array | all | Names of secrets this server needs. Values live in the secret store — see [Secrets and sign-in](secrets.md) |
 | `env` | string table | registry, command, container | Extra environment variables for the server process |
 
-`enabled` defaults to off. PAG starts a server only when `enabled = true` is set explicitly; an omitted `enabled` is treated as off. The dashboard and `pag__enable_server` set `enabled = true` for you. A later layer can override either way.
+`enabled` defaults to off. PAG starts a server only when you set `enabled = true` explicitly; PAG treats an omitted `enabled` as off. The dashboard and `pag__enable_server` set `enabled = true` for you. A later layer can override either way.
 
 ### Registry-sourced servers
 
@@ -193,11 +193,31 @@ Authorization = "Bearer ${API_TOKEN}"
 | --- | --- | --- |
 | `url` | string | The remote MCP endpoint |
 | `transport` | string | `"streamable-http"` (default) or `"sse"` (legacy HTTP+SSE). Only valid together with `url` |
-| `headers` | string table | HTTP headers sent with every request. `${NAME}` placeholders are replaced with secret values |
+| `headers` | string table | HTTP headers sent with every request. PAG replaces `${NAME}` placeholders with secret values |
+
+#### OAuth sign-in: `[servers.<alias>.oauth]`
+
+Optional settings for remote `streamable-http` servers that use OAuth sign-in (see [OAuth sign-in](secrets.md#oauth-sign-in)). You can also edit these under **Config → Advanced: sign-in settings** in the dashboard.
+
+```toml
+[servers.internal-api.oauth]
+client_id = "my-registered-client"
+scope = "read write"
+callback_port = 49200
+```
+
+| Key | Type | Notes |
+| --- | --- | --- |
+| `client_id` | string | Pre-registered OAuth client ID, used instead of dynamic registration |
+| `scope` | string | Space-separated permissions to request |
+| `auth_server_metadata_url` | string | Absolute `https://` provider metadata URL when automatic discovery does not apply |
+| `callback_port` | integer | Fixed loopback callback port; requires `client_id` |
+
+These settings apply only to `streamable-http` remote servers without an `Authorization` header. Never put an OAuth client secret in TOML — store it through the dashboard (see [Pre-registered clients](secrets.md#pre-registered-clients)).
 
 ### Tool visibility: `[servers.<alias>.tools]`
 
-Controls which of the server's tools are exposed. See [Managing servers](using-pag.md#controlling-which-tools-are-exposed).
+Controls which of the server's tools PAG exposes. See [Managing servers](using-pag.md#controlling-which-tools-are-exposed).
 
 ```toml
 [servers.p4.tools]

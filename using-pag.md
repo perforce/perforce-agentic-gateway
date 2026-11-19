@@ -178,7 +178,7 @@ The gallery of dashboards built for this project with the UI Builder, plus the a
 - Browser-level protections (origin checks, CSRF protection, a strict content-security policy) prevent other websites from scripting against it.
 - There is no login: anyone with local access to your machine session can open it, same as your terminal.
 
-Secrets entered in the dashboard go into PAG's active secret backend at the selected layer. See [Secrets](secrets.md) for sharing and lookup rules. If a remote server shows **Sign-in needed** instead, follow [Sign in to a remote MCP server](sign-in.md).
+Credentials entered in the dashboard go into PAG's active backend at the selected layer. See [Secrets and sign-in](secrets.md) for storage, layering, and OAuth sign-in.
 
 ## Catalog and registries
 

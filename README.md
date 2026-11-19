@@ -99,9 +99,8 @@ Full mechanics (the sandbox, qualified tool names, prompts and resources) are in
 - **[Using PAG](using-pag.md)** — managing servers, the dashboard, the catalog and registries, Perforce servers, the tools/sandbox model.
 - **[Dashboards](dashboards.md)** — build browser dashboards over your servers with the UI Builder.
 - **[Sharing dashboards](sharing-dashboards.md)** — export a dashboard to another project, and import one.
-- **[Secrets](secrets.md)** — entering and managing layered credentials.
-- **[Sign in to a remote MCP server](sign-in.md)** — OAuth in the dashboard, from an assistant, or on a headless host.
-- **[Configuration](configuration.md)** — the complete `config.toml` reference.
+- **[Secrets and sign-in](secrets.md)** — layered secrets, OS keychain storage, and OAuth sign-in for remote servers.
+- **[Configuration](configuration.md)** — layers and the complete `config.toml` reference.
 - **[Troubleshooting](troubleshooting.md)** — logging and common fixes.
 - **[Reference](reference.md)** — command line, uninstalling, glossary.
 
