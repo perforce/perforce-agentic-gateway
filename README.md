@@ -5,7 +5,7 @@
 
 # PAG — Perforce Agentic Gateway
 
-Perforce Agentic Gateway (PAG) is a local MCP gateway providing a token efficient code mode. AI clients are configured once, to connect to PAG and all other MCP servers are instead configured through PAG. Instead of being set up with and loading the tools of each MCP separately, PAG manages the running MCP server processes, restarts them when they crash, and stores their necessary credentials in your OS Keychain.
+Perforce Agentic Gateway (PAG) is a local MCP gateway providing a token efficient code mode. AI clients are configured once, to connect to PAG and all other MCP servers are instead configured through PAG. Instead of being set up with and loading the tools of each MCP separately, PAG manages the running MCP server processes, restarts them when they crash, and stores their necessary credentials in your OS keychain or local secrets file.
 
 ## Prerequisites
 
@@ -99,7 +99,8 @@ Full mechanics (the sandbox, qualified tool names, prompts and resources) are in
 - **[Using PAG](using-pag.md)** — managing servers, the dashboard, the catalog and registries, Perforce servers, the tools/sandbox model.
 - **[Dashboards](dashboards.md)** — build browser dashboards over your servers with the UI Builder.
 - **[Sharing dashboards](sharing-dashboards.md)** — export a dashboard to another project, and import one.
-- **[Secrets](secrets.md)** — entering, storing, and looking up credentials.
+- **[Secrets](secrets.md)** — entering and managing layered credentials.
+- **[Sign in to a remote MCP server](sign-in.md)** — OAuth in the dashboard, from an assistant, or on a headless host.
 - **[Configuration](configuration.md)** — the complete `config.toml` reference.
 - **[Troubleshooting](troubleshooting.md)** — logging and common fixes.
 - **[Reference](reference.md)** — command line, uninstalling, glossary.
