@@ -5,7 +5,7 @@
 
 # PAG — Perforce Agentic Gateway
 
-Perforce Agentic Gateway (PAG) is a local MCP gateway providing a token efficient code mode. AI clients are configured once, to connect to PAG and all other MCP servers are instead configured through PAG. Instead of being set up with and loading the tools of each MCP separately, PAG manages the running MCP server processes, restarts them when they crash, and stores their necessary credentials in your OS keychain or local secrets file.
+Perforce Agentic Gateway (PAG) is a local MCP gateway providing a token-efficient code mode. You connect each AI client to PAG once and configure every other MCP server through PAG. Rather than loading every MCP server's tools separately, PAG manages the server processes and restarts them after crashes. PAG also stores their credentials in your OS keychain or local secrets file.
 
 ## Prerequisites
 
@@ -60,13 +60,13 @@ PAG scans your project for technology signals and suggests catalog servers, alwa
 
 > "Enable the P4 server."
 
-PAG records it in your config and starts it. Most Perforce servers need credentials (typically a server URL and an access token); when so, the assistant hands you a dashboard link to enter them — secrets never travel through the chat. See [Perforce servers](using-pag.md#perforce-servers) and [Secrets](secrets.md).
+PAG records it in your config and starts it. Most Perforce servers need credentials, such as a server URL and access token. When a server needs credentials, the assistant gives you a dashboard link — secrets never travel through chat. See [Perforce servers](using-pag.md#perforce-servers) and [Secrets and sign-in](secrets.md).
 
 Browse the full catalog any time with `uvx perforce-agentic-gateway view`. See [Using PAG](using-pag.md).
 
 ### 4. Or add a custom server
 
-Anything not in a registry — a local command, a container, or a remote HTTP endpoint — you add directly. The MCP **fetch** server runs via `uvx` and needs no credentials, so it's a handy zero-setup server to run end to end and see the flow:
+Add anything outside a registry — a local command, container, or remote HTTP endpoint — directly. The MCP **fetch** server runs via `uvx` and needs no credentials. That makes it a quick zero-setup example to test end to end:
 
 > "Add a custom server named `fetch` that runs `uvx mcp-server-fetch`."
 
@@ -110,4 +110,4 @@ Bug reports and feature requests go through [GitHub issues](https://github.com/p
 
 ## License
 
-Use of PAG is governed by the [Perforce Agentic Gateway Terms of Use](LICENSE.md).
+The [Perforce Agentic Gateway Terms of Use](LICENSE.md) govern use of PAG.

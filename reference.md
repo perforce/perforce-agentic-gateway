@@ -111,15 +111,15 @@ To remove all traces, also delete:
 
 **alias** — The short name you give a server in your configuration (e.g. `klocwork`). Used as the prefix in qualified tool names (`klocwork__get_issues`). Letters, digits, dashes, underscores; no `__`.
 
-**catalog** — Two related senses: (1) the set of installable servers PAG aggregates from your registries (what you browse on the dashboard's Catalog page); (2) the searchable index of your enabled servers' tools that your assistant queries via `pag__explore`.
+**catalog** — Two related senses. First, the installable servers PAG aggregates from your registries on the dashboard's Catalog page. Second, the searchable index of enabled server tools your assistant queries via `pag__explore`.
 
 **component** — A reusable UI building block a dashboard imports as `@components/<Name>`. Shared components live in `.pag/ui-components/`; a dashboard's own `components/` directory overrides the shared pool for that dashboard. PAG also provides a separate built-in component library. See [Dashboards](dashboards.md#reusable-components).
 
-**dashboard** — Two related senses: (1) PAG's browser UI, served on `127.0.0.1` and opened with `uvx perforce-agentic-gateway view`; (2) a page built with the [UI Builder](dashboards.md) that visualizes data from your MCP servers, served by that same UI at `/dashboards/<name>/`.
+**dashboard** — Two related senses. First, PAG's browser UI on `127.0.0.1`, opened with `uvx perforce-agentic-gateway view`. Second, a page built with the [UI Builder](dashboards.md) that visualizes MCP server data at `/dashboards/<name>/`.
 
 **downstream server** — Any MCP server PAG connects to on your behalf: a local command, a container, or a remote HTTP endpoint.
 
-**export file** — A `.zip` holding one exported dashboard and the list of servers it needs. Credential-purpose configuration fields are excluded, but allowed execution-detail values are copied verbatim. See [Sharing dashboards](sharing-dashboards.md).
+**export file** — A `.zip` holding one exported dashboard and the list of servers it needs. PAG excludes credential-purpose configuration fields and copies allowed execution-detail values verbatim. See [Sharing dashboards](sharing-dashboards.md).
 
 **gateway** — A program that presents one MCP server to a client while connecting to many MCP servers behind it. PAG is a gateway.
 
@@ -133,7 +133,7 @@ To remove all traces, also delete:
 
 **servers this dashboard needs** — A dashboard's declaration of which MCP servers it calls, written so it means the same thing in another project. Required for export. See [Sharing dashboards](sharing-dashboards.md#why-export-exists).
 
-**UI Builder** — PAG's built-in dashboard authoring feature. Its tools let your assistant scaffold, validate, and manage dashboards; the code itself is written by the assistant. See [Dashboards](dashboards.md).
+**UI Builder** — PAG's built-in dashboard authoring feature. Its tools let your assistant scaffold, validate, and manage dashboards, while the assistant writes the code. See [Dashboards](dashboards.md).
 
 **sandbox** — The locked-down JavaScript environment inside PAG where `pag__execute` and `pag__explore` programs run. No network, no filesystem, no imports; its only outside capability is `callTool()`.
 
@@ -143,4 +143,4 @@ To remove all traces, also delete:
 
 **streamable-http / sse** — The two transports PAG can use to reach *remote* downstream servers. `streamable-http` is the current MCP standard and the default; `sse` is the legacy HTTP+SSE transport for older servers.
 
-**working directory** — The directory PAG resolves project configuration from (`.pag/config.toml`). Defaults to where PAG was launched; override with `--working-directory`.
+**working directory** — The directory PAG resolves project configuration from (`.pag/config.toml`). Defaults to the launch directory; override with `--working-directory`.

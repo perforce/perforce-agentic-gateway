@@ -217,7 +217,7 @@ These settings apply only to `streamable-http` remote servers without an `Author
 
 ### Tool visibility: `[servers.<alias>.tools]`
 
-Controls which of the server's tools PAG exposes. See [Managing servers](using-pag.md#controlling-which-tools-are-exposed).
+Controls which of the server's tools PAG exposes. See [Controlling tool visibility](using-pag.md#controlling-tool-visibility).
 
 ```toml
 [servers.p4.tools]
