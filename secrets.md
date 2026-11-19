@@ -77,8 +77,6 @@ PAG starts OAuth when a `streamable-http` remote server answers `401` with a `WW
 
 A `401` without a `Bearer` challenge is not a sign-in request. Local command, container, and legacy HTTP+SSE servers do not use OAuth sign-in. For HTTP+SSE, send credentials in a configured header or switch to a `streamable-http` endpoint.
 
-**Publishing an OAuth-protected server:** Advertise protected resource metadata ([RFC 9728](https://datatracker.ietf.org/doc/html/rfc9728)) and authorization server metadata ([RFC 8414](https://datatracker.ietf.org/doc/html/rfc8414)). Match the resource and issuer identifiers to their endpoints, use HTTPS for OAuth endpoints (except loopback development), and advertise PKCE `S256`. Device authorization ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)) helps users on remote hosts; a revocation endpoint ([RFC 7009](https://datatracker.ietf.org/doc/html/rfc7009)) lets local sign-out revoke provider grants.
-
 ### Starting and finishing sign-in
 
 In the dashboard, select a server marked **Sign-in needed**, then choose **Sign in** in its health header. Or ask your assistant "Sign me in to `my-server`"; it calls `pag__auth_server(name="my-server")`. Use the dashboard link from that same PAG process to finish an attempt started in chat. Reloading the page restores a live attempt without starting another.
