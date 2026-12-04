@@ -278,7 +278,7 @@ This section explains what your assistant sees when it connects to PAG and how i
 
 PAG does **not** forward every downstream tool definition to your AI client. A setup with 20 servers might expose a thousand tools — flooding the assistant's context window before the conversation even starts.
 
-Instead, PAG presents a fixed set of eleven `pag__*` tools:
+Instead, PAG presents a fixed set of thirteen `pag__*` tools:
 
 | Tool | Purpose |
 | --- | --- |
@@ -291,8 +291,10 @@ Instead, PAG presents a fixed set of eleven `pag__*` tools:
 | `pag__disable_server` | Disable a server |
 | `pag__restart_server` | Restart a server |
 | `pag__configure_server` | Update a server's inputs, environment, or arguments |
+| `pag__auth_server` | Start OAuth sign-in or sign out of a remote server |
 | `pag__status` | Report server health states |
 | `pag__server_logs` | Retrieve a server's recent stderr output |
+| `pag__metrics` | Report token savings from code mode |
 
 Your assistant discovers downstream tools through `pag__explore` and calls them through `pag__execute`. The full catalog lives inside PAG and enters the assistant's context only in the slices it requests.
 

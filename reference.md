@@ -81,7 +81,7 @@ See [Logging and troubleshooting](troubleshooting.md) for how to use the logging
 
 ```text
 $ uvx perforce-agentic-gateway --version
-pag 2026.1 (pypi, 1970.1)
+pag 2026.7 (pypi, 1970.1)
 ```
 
 Versions are calendar-based: `YYYY.N` — the release year and the release number within that year. The parenthetical shows the distribution channel the binary came from and the source commit.
