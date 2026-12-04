@@ -2,7 +2,7 @@
 
 ## Logging
 
-PAG writes operational logs to **stderr** by default. Since AI clients capture an MCP server's stderr, PAG's logs usually land in your client's MCP log view (for example, VS Code's **MCP: List Servers -> Show Output**).
+PAG writes operational logs to **stderr** by default. AI clients capture MCP server stderr, so PAG logs usually appear in the client's MCP log view. For example, check **MCP: List Servers -> Show Output** in VS Code.
 
 Control logging with flags (or environment variables) on the command — see the [CLI reference](reference.md#command-line):
 
@@ -18,13 +18,13 @@ uvx perforce-agentic-gateway --log-mcp                          # surface warnin
 - `--log-mcp` forwards warnings and errors to the connected AI client as MCP notifications, so the assistant can see and relay problems.
 - In an AI client config, flags go in the `args` array after the package, e.g. `["perforce-agentic-gateway@latest", "--log-level", "debug", "--log-file", "/tmp/pag.log"]`. `PAG_LOG_LEVEL=debug` in the client's `env` block works too.
 
-**Downstream server logs** are separate: each server process's stderr is captured by PAG. Retrieve it via the dashboard or by asking your assistant (*"Show me recent logs from klocwork"* — `pag__server_logs`).
+**Downstream server logs** are separate: PAG captures each server process's stderr. Retrieve it via the dashboard or by asking your assistant (*"Show me recent logs from klocwork"* — `pag__server_logs`).
 
 ## Troubleshooting
 
 ### My AI client says PAG failed to start
 
-1. Run the same command in a terminal: `uvx perforce-agentic-gateway --version`, then plain `uvx perforce-agentic-gateway` from your project directory (it should print `running`; `Ctrl-C` to stop). Startup errors are printed with a `startup:` prefix.
+1. Run the same command in a terminal: `uvx perforce-agentic-gateway --version`, then plain `uvx perforce-agentic-gateway` from your project directory (it prints `running`; press `Ctrl-C` to stop). PAG prints startup errors with a `startup:` prefix.
 2. If the terminal works but the client doesn't, the client likely can't find `uvx` — GUI apps have a narrower PATH. Use the absolute path to `uvx` in the client config.
 3. Check the `--working-directory` value exists and is a directory — PAG refuses to start otherwise.
 4. A config file error (bad TOML, invalid value) also stops startup; the message names the file and the offending key.
@@ -41,33 +41,33 @@ Rule: Block executable files from running unless they meet a prevalence, age, or
 Affected items: ...\uv\cache\archive-v0\<hash>\Scripts\pag.exe
 ```
 
-**What's happening.** This is a Microsoft Defender *Attack Surface Reduction* (ASR) rule (GUID `01443614-cd74-433a-b99e-2ecdc07bfc25`) that blocks executables which are freshly created, not widely seen ("low prevalence"), and not on a trusted list. When `uvx` runs an MCP server it materializes brand-new, unsigned `.exe` files into its cache (`%LOCALAPPDATA%\uv\cache\archive-v0\<hash>\Scripts\`) — exactly what this rule targets.
+**What's happening.** A Microsoft Defender *Attack Surface Reduction* (ASR) rule (GUID `01443614-cd74-433a-b99e-2ecdc07bfc25`) blocks fresh, low-prevalence executables outside a trusted list. When `uvx` runs an MCP server, it writes new, unsigned `.exe` files into `%LOCALAPPDATA%\uv\cache\archive-v0\<hash>\Scripts\`, which trips this rule.
 
-**This is not a PAG defect, and it is not specific to PAG.** Any MCP server launched with `uvx` trips the same rule — for example `uvx p4mcp-server` is blocked identically. The rule is off by default on Windows; it applies only where an administrator enabled it via Intune / Microsoft Defender for Endpoint.
+**This is not a PAG defect, and it is not specific to PAG.** Any MCP server launched with `uvx` trips the same rule — Defender blocks `uvx p4mcp-server` identically. The rule is off by default on Windows; it applies only where an administrator enabled it via Intune / Microsoft Defender for Endpoint.
 
-Two different executables can be flagged, and they are not equally fixable:
+Defender can flag two different executables, and they are not equally fixable:
 
-| Executable | What it is | Can it be signed? |
+| Executable | What it is | Supports signing? |
 | --- | --- | --- |
-| `pag.exe` | the PAG program itself (a Go binary shipped in a Python wheel) | Yes — it is copied verbatim from the wheel, so a code signature applied during release survives to disk. Signing is planned and will clear the block for this file. |
-| `perforce-agentic-gateway.exe` | the launcher `uvx` generates from the package's console-script entry point | No — it is generated locally on your machine and cannot carry a valid signature. This is inherent to `uvx` for every Python package, not something PAG can fix. |
+| `pag.exe` | the PAG program itself (a Go binary shipped in a Python wheel) | Yes — `uvx` copies it verbatim from the wheel, so a release signature survives to disk. Future release signing will clear the block for this file. |
+| `perforce-agentic-gateway.exe` | the launcher `uvx` generates from the package's console-script entry point | No — `uvx` generates it locally on your machine, so it cannot carry a valid signature. This applies to every Python package under `uvx`, not just PAG. |
 
-Because the launcher can never be signed, **code-signing alone will not fully resolve this**. The reliable fix is a Defender policy exclusion, which covers both files.
+Because nothing can sign the generated launcher, **code-signing alone will not fully resolve this**. The reliable fix is a Defender policy exclusion covering both files.
 
 **Confirm it is this rule.** In Event Viewer under `Applications and Services Logs > Microsoft > Windows > Windows Defender > Operational`, look for event ID **1121** (blocked) or **1122** (audit). The entry names the rule GUID and the blocked path.
 
-**Fix (requires your Defender administrator).** The rule is managed centrally, so the durable fix is an ASR exclusion applied through Intune / Microsoft Defender for Endpoint:
+**Fix (requires your Defender administrator).** Administrators manage this rule centrally, so the durable fix is an ASR exclusion in Intune / Microsoft Defender for Endpoint:
 
 - Exclude the uv cache path: `%LOCALAPPDATA%\uv\cache\**`, or
 - For a developer population, switch rule `01443614-cd74-433a-b99e-2ecdc07bfc25` to **Audit** mode.
 
-On an *unmanaged* machine you can apply the same exclusion locally in an elevated PowerShell (on a managed machine a local change may be reverted at the next policy sync):
+On an *unmanaged* machine, apply the same exclusion locally in an elevated PowerShell. On a managed machine, the next policy sync can revert a local change:
 
 ```powershell
 Add-MpPreference -AttackSurfaceReductionOnlyExclusions "$env:LOCALAPPDATA\uv\cache"
 ```
 
-Switching to a persistent install (`uv tool install`) does not avoid this — the generated launcher is still unsigned — so the exclusion is the recommended path on locked-down fleets.
+Switching to a persistent install (`uv tool install`) does not avoid this because the generated launcher stays unsigned. Use the exclusion on locked-down fleets.
 
 ### PAG runs but the tools don't appear
 
@@ -92,9 +92,9 @@ Switching to a persistent install (`uv tool install`) does not avoid this — th
 - `uvx perforce-agentic-gateway view` prints the URL to the terminal — open it manually if the browser didn't launch.
 - The dashboard binds to `127.0.0.1` only; you cannot open it from another machine.
 
-### Secrets aren't being found
+### PAG cannot find a secret
 
-- Check the server's Config tab in the dashboard: it shows which secrets are set and which backend (keychain or fallback file) is in use.
+- Check the server's Config tab in the dashboard: it shows which secrets have values and which backend (keychain or fallback file) PAG uses.
 
 ### Getting a debug trace
 

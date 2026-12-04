@@ -2,7 +2,7 @@
 
 This guide covers operating PAG day to day, once you're connected (if you're not yet, start at the [README](README.md)). It goes deeper than the getting-started page on each topic.
 
-- [Managing servers](#managing-servers) — add, enable, disable, restart, configure, and control which tools are exposed
+- [Managing servers](#managing-servers) — add, enable, disable, restart, configure, and control tool visibility
 - [The dashboard](#the-dashboard) — PAG's browser UI
 - [Catalog and registries](#catalog-and-registries) — discover and install servers
 - [Perforce servers](#perforce-servers) — the first-party servers
@@ -16,7 +16,7 @@ Everything you can do to a server — add, enable, disable, restart, configure �
 2. **Visually**, in the [dashboard](#the-dashboard) (`uvx perforce-agentic-gateway view`)
 3. **Directly**, by editing config files (see the [configuration reference](configuration.md))
 
-All three write to the same configuration. PAG watches its config files, so changes apply live — running servers are started, stopped, or reconfigured without restarting PAG or your AI client.
+All three write to the same configuration. PAG watches its config files and applies changes live, starting, stopping, or reconfiguring servers without restarting PAG or your AI client.
 
 ### Server kinds
 
@@ -29,7 +29,7 @@ A server entry is one of four kinds, depending on which fields it sets:
 | Container | `image`, `volumes` | A container via your configured runtime |
 | Remote HTTP | `url`, `headers`, `transport` | A connection to a remote MCP endpoint (`streamable-http` by default, or `sse`) |
 
-Every server has an **alias** — the short name you choose for it (e.g. `p4`, `blazemeter`). Aliases may contain letters, digits, dashes, and underscores, but not double underscores (`__`), which PAG reserves as its namespacing separator. The names `pag` and `ui_builder` are reserved for PAG's own use.
+Every server has an **alias** — the short name you choose for it (e.g. `p4`, `blazemeter`). Aliases may contain letters, digits, dashes, and underscores, but not double underscores (`__`), which PAG reserves as its namespacing separator. PAG reserves `pag` and `ui_builder` for its own use.
 
 ### Adding a server
 
@@ -79,7 +79,7 @@ If a server gets into a bad state:
 
 - Ask: *"What's the status of my servers?"* (`pag__status`) — reports each server's state: `starting`, `running`, `stopped`, or `disabled`, plus available updates.
 - Ask: *"Show me recent logs from p4"* (`pag__server_logs`) — returns the server process's recent stderr output.
-- Dashboard: health is shown per server, and the Activity tab shows the server's health history and recent logs.
+- Dashboard: each server row displays its health, and the Activity tab shows its health history and recent logs.
 
 ### Configuring a server
 
@@ -89,7 +89,7 @@ Registry servers declare **inputs** — settings such as paths, URLs, project na
 - Dashboard: the server's Config tab
 - Config file: the server's `env`, `args`, `[inputs.*]`, and `[remote.variables]` sections — see the [configuration reference](configuration.md)
 
-### Controlling which tools are exposed
+### Controlling tool visibility
 
 You can trim a server's tool list — useful for keeping the catalog focused or blocking tools you don't want used. Each downstream tool is either enabled (visible in the catalog and callable) or disabled (blocked entirely).
 
@@ -111,7 +111,7 @@ The dashboard's Tools tab shows the same switches visually. A tool may not appea
 
 ### Project vs. global servers
 
-Servers defined in your **global** config (`~/.config/pag/config.toml`) are available in every project. Servers in a **project's** `.pag/config.toml` apply to that project and can be committed to share with your team. Machine-specific tweaks go in `.pag/config.local.toml`, which overrides the project layer and is meant to stay out of version control. Later layers override earlier ones per server alias.
+Servers in your **global** config (`~/.config/pag/config.toml`) apply across all projects. Servers in a **project's** `.pag/config.toml` apply to that project, and you can commit that file for your team. Put machine-specific overrides in `.pag/config.local.toml` and keep it out of version control. Later layers override earlier ones per server alias.
 
 ## The dashboard
 
@@ -127,9 +127,9 @@ uvx perforce-agentic-gateway view
 
 PAG starts, prints the dashboard URL, and opens it in your default browser. The dashboard serves on `127.0.0.1` (localhost) only — it is never reachable from other machines.
 
-Each project gets a **stable port**, derived from the project's identity (its version-control remote URL, falling back to its path), in the range 49152--65535. Bookmarks keep working across restarts. If the derived port happens to be in use, PAG falls back to a random free port — the printed URL is always authoritative.
+Each project gets a **stable port** in the range 49152--65535. PAG derives it from the project's version-control remote URL, falling back to its path, so bookmarks survive restarts. If that port is busy, PAG picks a random free port; the printed URL is always authoritative.
 
-The dashboard is also available while PAG is running inside an AI client session — when your assistant needs you to enter secrets, it hands you a link into the same UI.
+The dashboard also runs during AI client sessions. When your assistant needs secrets from you, it gives you a link to that same UI.
 
 ### What's on it
 
@@ -149,10 +149,10 @@ An `update available` badge appears when a registry server has a newer version t
 Each server has a detail page with three tabs:
 
 - **Activity** — the server's health-state history and its recent log output
-- **Config** — its settings: inputs, environment variables, arguments; edit and save here. Missing secrets are flagged, with a link to the secret entry page
-- **Tools** — every tool the server exposes, with per-tool enable/disable switches (see [Controlling which tools are exposed](#controlling-which-tools-are-exposed))
+- **Config** — its settings: inputs, environment variables, arguments; edit and save here. The tab flags missing secrets and links to the secret entry page
+- **Tools** — every tool the server exposes, with per-tool enable/disable switches (see [Controlling tool visibility](#controlling-tool-visibility))
 
-Secret entry is its own page (linked from the Config tab and from the links your assistant hands you), where you can enter or replace each secret the server requires.
+Secret entry lives on its own page, linked from the Config tab and from chat links. Enter or replace each required secret there.
 
 Plus actions: enable/disable, restart, and remove.
 
@@ -162,7 +162,7 @@ Searchable listing of every server available from your configured registries. Pi
 
 #### Registries
 
-A read-only list of your active registries (the Perforce default plus any you've added), each showing its health — reachable, serving cached results, failed, or not yet checked — and a refresh action. You add or remove registries by editing config, not here.
+A read-only list of your active registries — the Perforce default plus any you added. Each entry shows its health (reachable, serving cached results, failed, or not yet checked) and a refresh action. Add or remove registries in config, not here.
 
 #### Add
 
@@ -178,21 +178,21 @@ The gallery of dashboards built for this project with the UI Builder, plus the a
 - Browser-level protections (origin checks, CSRF protection, a strict content-security policy) prevent other websites from scripting against it.
 - There is no login: anyone with local access to your machine session can open it, same as your terminal.
 
-Secrets entered in the dashboard go straight into your OS keychain (or PAG's fallback secret store) — see [Secrets](secrets.md).
+Credentials entered in the dashboard go into PAG's active backend at the selected layer. See [Secrets and sign-in](secrets.md) for storage, layering, and OAuth sign-in.
 
 ## Catalog and registries
 
-A **registry** is an HTTP catalog of installable MCP servers. PAG fetches server listings from your configured registries, caches them locally, and merges them into the **catalog** — the set of servers you can browse in the dashboard, search conversationally, and enable with one step.
+A **registry** is an HTTP catalog of installable MCP servers. PAG fetches listings from your registries, caches them locally, and merges them into the **catalog**. You browse that catalog in the dashboard, search it in chat, and enable servers in one step.
 
 ### The default registry
 
-Out of the box, your catalog is populated from the Perforce registry — no setup needed to get the first-party Perforce servers (see [Perforce servers](#perforce-servers)) and other published MCP servers. To pull from additional registries, add `[[registries]]` blocks (see [Adding registries](#adding-registries)).
+Out of the box, PAG populates your catalog from the Perforce registry. You get first-party Perforce servers (see [Perforce servers](#perforce-servers)) and other published MCP servers with no setup. To pull from additional registries, add `[[registries]]` blocks (see [Adding registries](#adding-registries)).
 
 ### Browsing and searching
 
 - **Dashboard**: the Catalog page lists everything, with search.
 - **Conversationally**: *"Search the catalog for performance testing"* runs `pag__search_catalog`. With no query it lists all available servers.
-- **Project-aware**: *"What servers would help with this project?"* runs `pag__discover`, which combines a scan of your project's technology signals with catalog searches and presents recommended servers for your approval.
+- **Project-aware**: *"What servers would help with this project?"* runs `pag__discover`. It scans your project for technology signals, searches the catalog, and recommends servers for your approval.
 
 ### Installing from the catalog
 
@@ -228,7 +228,7 @@ Add entries to your global or project config:
 url = "https://registry.example.com/mcp/v1"
 ```
 
-Registries are fetched in order and merged. Entries must be `http://` or `https://` URLs.
+PAG fetches registries in order and merges them. Entries must use `http://` or `https://` URLs.
 
 #### Local catalogs (`devcatalog`)
 
@@ -242,7 +242,7 @@ type = "devcatalog"
 
 ### Caching and refresh
 
-Registry listings are cached on disk (in PAG's data directory) so startup doesn't depend on the network. The dashboard's Catalog page has a refresh action that re-fetches all registries.
+PAG caches registry listings on disk in its data directory so startup does not depend on the network. Use the Catalog page's refresh action to re-fetch all registries.
 
 ## Perforce servers
 
@@ -265,10 +265,10 @@ The catalog is the authoritative, up-to-date list — the registry gains servers
 
 Same as any catalog server (see [Adding a server](#adding-a-server)):
 
-- Ask your assistant: *"Enable the P4 server"* — or run *"What servers would help with this project?"* and PAG's discovery will recommend the relevant Perforce servers based on the technology signals in your project.
+- Ask your assistant *"Enable the P4 server"*. Or ask *"What servers would help with this project?"* so PAG recommends relevant Perforce servers from your project's technology signals.
 - Or use the dashboard's Catalog page.
 
-Each server prompts for the connection settings and credentials it needs (for example, your server URL and an access token). Credentials are entered through the dashboard and stored in your OS keychain — see [Secrets](secrets.md).
+Each server prompts for the connection settings and credentials it needs, such as a server URL and access token. Enter credentials through the dashboard — see [Secrets and sign-in](secrets.md).
 
 ## Tools and the sandbox
 
@@ -278,7 +278,7 @@ This section explains what your assistant sees when it connects to PAG and how i
 
 PAG does **not** forward every downstream tool definition to your AI client. A setup with 20 servers might expose a thousand tools — flooding the assistant's context window before the conversation even starts.
 
-Instead, PAG presents a fixed set of eleven `pag__*` tools:
+Instead, PAG presents a fixed set of thirteen `pag__*` tools:
 
 | Tool | Purpose |
 | --- | --- |
@@ -291,16 +291,18 @@ Instead, PAG presents a fixed set of eleven `pag__*` tools:
 | `pag__disable_server` | Disable a server |
 | `pag__restart_server` | Restart a server |
 | `pag__configure_server` | Update a server's inputs, environment, or arguments |
+| `pag__auth_server` | Start OAuth sign-in or sign out of a remote server |
 | `pag__status` | Report server health states |
 | `pag__server_logs` | Retrieve a server's recent stderr output |
+| `pag__metrics` | Report token savings from code mode |
 
-Downstream tools are reached *through* `pag__execute`, and discovered *through* `pag__explore`. The full catalog of downstream tools lives inside PAG — it enters the assistant's context only in the filtered slices the assistant asks for.
+Your assistant discovers downstream tools through `pag__explore` and calls them through `pag__execute`. The full catalog lives inside PAG and enters the assistant's context only in the slices it requests.
 
-### Names: how downstream tools are addressed
+### Qualified names
 
 Every downstream tool gets a **qualified name**: `<alias>__<toolname>` — the server alias you chose, a double underscore, and the tool's own name. For example, a `get_issues` tool on the server you aliased `klocwork` is `klocwork__get_issues`. (This is why aliases may not contain `__`.)
 
-Resources from downstream servers are addressed as `<alias>+<original uri>`. Prompts follow the same `__` convention as tools.
+PAG addresses downstream resources as `<alias>+<original uri>`. Prompts follow the same `__` convention as tools.
 
 ### The explore -> execute flow
 
@@ -321,7 +323,7 @@ return hits.map(h => ({
 }));
 ```
 
-`pag__explore` is read-only: it can search and inspect, never call. A built-in `fuzzy()` helper does approximate matching so typos and partial terms still find the right tools.
+`pag__explore` cannot call tools — it only searches and inspects the catalog. A built-in `fuzzy()` helper does approximate matching so typos and partial terms still find the right tools.
 
 **2. Execute.** The assistant writes a program that calls the tools it found:
 
@@ -341,7 +343,7 @@ return settled.map(r =>
 );
 ```
 
-Because the program runs inside PAG, multi-step workflows — loops, conditionals, fan-out across servers, error handling per server — happen in **one** tool call instead of many model round trips, and intermediate results never bloat the conversation.
+Because the program runs inside PAG, multi-step workflows run in **one** tool call instead of many model round trips. Loops, conditionals, fan-out across servers, and per-server error handling stay inside the sandbox, so intermediate results never bloat the conversation.
 
 ### The sandbox
 
@@ -350,15 +352,15 @@ Because the program runs inside PAG, multi-step workflows — loops, conditional
 - **Plain JavaScript** with `async`/`await`. No TypeScript, no imports.
 - **A fresh sandbox per call** — no state persists between calls.
 - **No ambient capabilities**: no `fetch`, no `require`, no `process`, no timers, no `eval`. The *only* way a program can affect the outside world is `callTool()` — and in `pag__explore`, not even that.
-- **Execution timeout**: a runaway program is stopped after 120 seconds.
-- `console.log()` output is captured and returned alongside the result, which helps the assistant debug its own programs.
+- **Execution timeout**: PAG stops a runaway program after 120 seconds.
+- PAG captures `console.log()` output and returns it beside the result to help the assistant debug its programs.
 
-`callTool()` reaches only tools that are **enabled** — servers you have enabled, minus any tools you switched off (see [Controlling which tools are exposed](#controlling-which-tools-are-exposed)). Disabled tools are absent from the catalog and blocked from calling.
+`callTool()` reaches only **enabled** tools — enabled servers minus any tools you switched off (see [Controlling tool visibility](#controlling-tool-visibility)). Disabled tools stay absent from the catalog and cannot run.
 
 ### Prompts and resources
 
-Beyond tools, PAG also aggregates downstream servers' **prompts** and **resources** and serves them to your client through the standard MCP methods (listing, reading, resource subscriptions, and argument completions), using the qualified-name conventions above. If a client asks for a resource by its bare original URI, PAG resolves it to the right server when the URI is unambiguous.
+PAG also aggregates downstream **prompts** and **resources** using the qualified-name rules above. It serves listing, reading, resource subscriptions, and argument completions through standard MCP methods. If a client asks for a resource by its bare original URI, PAG resolves it to the right server when the URI is unambiguous.
 
 ### Server health notifications
 
-When a downstream server fails in a way that needs your attention, PAG sends a notification through the MCP connection so your assistant can tell you about it — for example, a server that exited because a required secret is missing.
+When a downstream server fails and needs attention, PAG notifies your client over MCP so your assistant can tell you. For example, PAG alerts you when a server exits because a required secret is missing.

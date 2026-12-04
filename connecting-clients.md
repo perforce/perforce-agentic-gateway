@@ -12,8 +12,8 @@ Every client comes down to the same command and arguments:
 | args | `perforce-agentic-gateway@latest` (plus `--working-directory <dir>` to pin a project) |
 | transport | stdio |
 
-- **`@latest`** makes each launch use the newest PAG. Drop it, or pin `perforce-agentic-gateway@2026.1`, to lock a version.
-- **`--working-directory`** sets the project root PAG reads `.pag/config.toml` from. Clients launched from your project (Claude Code, Codex, Cursor, VS Code) already use the right directory — only add the flag to pin a project regardless of where the client starts.
+- **`@latest`** makes each launch use the newest PAG. Drop it, or pin `perforce-agentic-gateway@2026.7`, to lock a version.
+- **`--working-directory`** sets the project root PAG reads `.pag/config.toml` from. Clients launched from your project (Claude Code, Codex, Cursor, VS Code) already use that directory. Add this flag only when you want to pin a project regardless of where the client starts.
 
 If you've installed PAG as a tool (`uv tool install perforce-agentic-gateway` — see [Installing PAG as a tool](reference.md#installing-pag-as-a-tool)), set command to `perforce-agentic-gateway` with no arguments; everything else is the same.
 
